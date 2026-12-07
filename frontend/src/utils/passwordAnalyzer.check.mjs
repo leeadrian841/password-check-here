@@ -18,6 +18,12 @@ for (const p of ['Password1!', 'P@ssw0rd2024', 'Summer2025!', 'aaaaaaaaaaaa', 'q
 assert.ok(analyzePassword('Password1!').crackTimes.every(s => s.display === 'Instant'));
 // A long random password still holds up offline
 assert.ok(t('vR7#qLx2!mZp9@Tw4&Kd') > 100 * YEAR);
+// Pentest/breach wordlists: hit carries rank and source names; dark-web list is among them
+const hit = analyzePassword('letmein').wordlistHit;
+assert.ok(hit && hit.rank > 0 && hit.sources.length > 0);
+assert.ok(analyzePassword('letmein').isBreached);
+assert.ok(analyzePassword('123456').wordlistHit.sources.some(s => s.includes('Dark web')));
+assert.equal(analyzePassword('vR7#qLx2!mZp9@Tw4&Kd').wordlistHit, null);
 // Scenarios are ordered fastest attacker first
 const cs = analyzePassword('xK9#mQ2v').crackTimes.map(s => s.seconds);
 assert.deepEqual([...cs].sort((a, b) => a - b), cs);

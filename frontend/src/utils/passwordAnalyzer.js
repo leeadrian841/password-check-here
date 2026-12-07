@@ -119,18 +119,32 @@ function calculateEntropy(password) {
 
 // zxcvbn models how real attackers guess (wordlists, leaked-password rules, keyboard walks, dates, l33t).
 // Its dictionaries are ~850 KB gzipped, so they load in their own chunk; until then we use plain brute force.
+// Pentest/breach wordlists (SecLists, rebuilt by scripts/build-wordlists.mjs) ride in the same lazy load.
 let zxcvbn = null;
+let wordlists = null; // { labels, masks, rank: Map<password, index> }
 export const zxcvbnReady = Promise.all([
   import('@zxcvbn-ts/core'),
   import('@zxcvbn-ts/language-common'),
   import('@zxcvbn-ts/language-en'),
-]).then(([{ ZxcvbnFactory }, common, en]) => {
+  import('../data/wordlists.json', { with: { type: 'json' } }),
+]).then(([{ ZxcvbnFactory }, common, en, { default: lists }]) => {
   zxcvbn = new ZxcvbnFactory({
     translations: en.translations,
     graphs: common.adjacencyGraphs,
-    dictionary: { ...common.dictionary, ...en.dictionary },
+    // pentestWordlists: ordered most common first, so zxcvbn also prices variants of these (l33t, suffixes)
+    dictionary: { ...common.dictionary, ...en.dictionary, pentestWordlists: lists.words },
   });
+  wordlists = { labels: lists.labels, masks: lists.masks, rank: new Map(lists.words.map((w, i) => [w, i])) };
 }).catch(err => console.error('Password pattern dictionaries failed to load:', err));
+
+// Exact (then lowercase) match against the pentest/breach wordlists
+function findInWordlists(password) {
+  if (!wordlists) return null;
+  const i = wordlists.rank.get(password) ?? wordlists.rank.get(password.toLowerCase());
+  if (i === undefined) return null;
+  const mask = wordlists.masks.charCodeAt(i) - 48;
+  return { rank: i + 1, sources: wordlists.labels.filter((_, b) => mask & (1 << b)) };
+}
 
 // Guess rates, late 2026. zxcvbn's built-in rates (10B/s fast hash) date from 2012, so we use our own.
 // shortcut: hand-picked hashcat-class figures, revisit when GPU generations change
@@ -167,7 +181,8 @@ export function analyzePassword(password) {
   const characterTypes = [hasLowercase, hasUppercase, hasNumbers, hasSpecial].filter(Boolean).length;
   const uniqueChars = new Set(password).size;
   const entropy = calculateEntropy(password);
-  const isBreached = BREACHED_PASSWORDS.includes(password.toLowerCase()) ||
+  const wordlistHit = findInWordlists(password);
+  const isBreached = !!wordlistHit || BREACHED_PASSWORDS.includes(password.toLowerCase()) ||
     BREACHED_PASSWORDS.includes(password);
   const zx = zxcvbn?.check(password);
   const zxFoundPattern = !!zx?.sequence.some(m => m.pattern !== 'bruteforce');
@@ -184,6 +199,9 @@ export function analyzePassword(password) {
   // Check if password is in breach database
   if (isBreached) {
     vulnerabilities.push('⚠️ CRITICAL: This password was found in breach databases');
+    if (wordlistHit) {
+      vulnerabilities.push(`Ranked #${wordlistHit.rank.toLocaleString()} in attacker wordlists: ${wordlistHit.sources.join(', ')}`);
+    }
     suggestions.push('IMMEDIATELY change this password - it has been compromised in data breaches');
     score -= 50; // Heavy penalty for breached passwords
   }
@@ -302,5 +320,6 @@ export function analyzePassword(password) {
     suggestions,
     hasPatterns,
     isBreached,
+    wordlistHit,
   };
 }
