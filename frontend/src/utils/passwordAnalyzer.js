@@ -117,13 +117,34 @@ function calculateEntropy(password) {
   return password.length * Math.log2(charSetSize);
 }
 
-// Calculate time to crack
-function calculateTimeToCrack(entropy) {
-  // Assuming 10 billion guesses per second (modern GPU)
-  const guessesPerSecond = 10000000000;
-  const possibleCombinations = Math.pow(2, entropy);
-  const seconds = possibleCombinations / (guessesPerSecond * 2); // Divide by 2 for average
-  
+// zxcvbn models how real attackers guess (wordlists, leaked-password rules, keyboard walks, dates, l33t).
+// Its dictionaries are ~850 KB gzipped, so they load in their own chunk; until then we use plain brute force.
+let zxcvbn = null;
+export const zxcvbnReady = Promise.all([
+  import('@zxcvbn-ts/core'),
+  import('@zxcvbn-ts/language-common'),
+  import('@zxcvbn-ts/language-en'),
+]).then(([{ ZxcvbnFactory }, common, en]) => {
+  zxcvbn = new ZxcvbnFactory({
+    translations: en.translations,
+    graphs: common.adjacencyGraphs,
+    dictionary: { ...common.dictionary, ...en.dictionary },
+  });
+}).catch(err => console.error('Password pattern dictionaries failed to load:', err));
+
+// Guess rates, late 2026. zxcvbn's built-in rates (10B/s fast hash) date from 2012, so we use our own.
+// shortcut: hand-picked hashcat-class figures, revisit when GPU generations change
+export const ATTACK_SCENARIOS = [
+  { key: 'offlineFast', label: 'Leaked fast hash (MD5/SHA-1/NTLM), 8-GPU rig', rate: 1e12 },
+  { key: 'offlineSlow', label: 'Leaked slow hash (bcrypt/Argon2), 8-GPU rig', rate: 1e5 },
+  { key: 'onlineNoThrottle', label: 'Online login, no rate limit', rate: 10 },
+  { key: 'onlineThrottled', label: 'Online login, rate limited', rate: 100 / 3600 },
+];
+
+// Calculate time to crack from the estimated guess count
+function calculateTimeToCrack(guesses, rate) {
+  const seconds = guesses / rate;
+
   if (seconds < 1) return { seconds, display: 'Instant' };
   if (seconds < 60) return { seconds, display: `${Math.round(seconds)} seconds` };
   if (seconds < 3600) return { seconds, display: `${Math.round(seconds / 60)} minutes` };
@@ -146,17 +167,22 @@ export function analyzePassword(password) {
   const characterTypes = [hasLowercase, hasUppercase, hasNumbers, hasSpecial].filter(Boolean).length;
   const uniqueChars = new Set(password).size;
   const entropy = calculateEntropy(password);
-  const timeToCrack = calculateTimeToCrack(entropy);
-  
+  const isBreached = BREACHED_PASSWORDS.includes(password.toLowerCase()) ||
+    BREACHED_PASSWORDS.includes(password);
+  const zx = zxcvbn?.check(password);
+  const zxFoundPattern = !!zx?.sequence.some(m => m.pattern !== 'bruteforce');
+  // A breached password is tried first by wordlists and credential stuffing: treat as already known.
+  // No pattern at all: zxcvbn prices random chars at 10 per position, so use the real brute-force space (avg = half).
+  const guesses = isBreached ? 0 : zxFoundPattern ? zx.guesses : Math.max(zx?.guesses ?? 0, 2 ** entropy / 2);
+  const crackTimes = ATTACK_SCENARIOS.map(s => ({ ...s, ...calculateTimeToCrack(guesses, s.rate) }));
+  const timeToCrack = crackTimes[0]; // headline: offline fast-hash attack
+
   const vulnerabilities = [];
   const suggestions = [];
   let score = 0;
-  let isBreached = false;
-  
+
   // Check if password is in breach database
-  if (BREACHED_PASSWORDS.includes(password.toLowerCase()) || 
-      BREACHED_PASSWORDS.includes(password)) {
-    isBreached = true;
+  if (isBreached) {
     vulnerabilities.push('⚠️ CRITICAL: This password was found in breach databases');
     suggestions.push('IMMEDIATELY change this password - it has been compromised in data breaches');
     score -= 50; // Heavy penalty for breached passwords
@@ -219,8 +245,10 @@ export function analyzePassword(password) {
     score -= 10;
   }
   
-  // Pattern detection
-  let hasPatterns = false;
+  // Pattern detection (zxcvbn: anything an attacker can guess smarter than brute force)
+  let hasPatterns = zxFoundPattern;
+  if (hasPatterns) vulnerabilities.push(zx.feedback.warning || 'Built from words, dates or patterns that attackers guess first');
+  if (!zx) suggestions.push('Pattern analysis still loading: crack times assume random characters for now');
   for (const pattern of COMMON_PATTERNS) {
     if (pattern.test(password)) {
       vulnerabilities.push('Contains predictable pattern or sequence');
@@ -243,8 +271,10 @@ export function analyzePassword(password) {
   // Entropy bonus
   score += Math.min(Math.round(entropy / 2), 30);
   
-  // Normalize score to 0-100
-  score = Math.max(0, Math.min(100, score));
+  // Normalize score to 0-100, capped by guess count. zxcvbn's own 0-4 score uses 2012 thresholds,
+  // so excellent here needs >= 1e18 guesses (~12 days against a fast-hash GPU rig)
+  const guessCap = guesses < 1e3 ? 10 : guesses < 1e6 ? 25 : guesses < 1e10 ? 45 : guesses < 1e14 ? 65 : guesses < 1e18 ? 84 : 100;
+  score = Math.max(0, Math.min(100, score, guessCap));
   
   // Determine strength level
   let strength;
@@ -266,6 +296,8 @@ export function analyzePassword(password) {
     uniqueChars,
     entropy,
     timeToCrack,
+    crackTimes,
+    guesses,
     vulnerabilities,
     suggestions,
     hasPatterns,

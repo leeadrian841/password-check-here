@@ -7,7 +7,7 @@ import StrengthMeter from './StrengthMeter';
 import BreachStatus from './BreachStatus';
 import SecurityIssues from './SecurityIssues';
 import BreachTimer from './BreachTimer';
-import { analyzePassword } from '../utils/passwordAnalyzer';
+import { analyzePassword, zxcvbnReady } from '../utils/passwordAnalyzer';
 import { checkPasswordBreach } from '../utils/breachChecker';
 import { toast } from 'sonner';
 
@@ -19,6 +19,11 @@ export const PasswordChecker = () => {
   const [breachData, setBreachData] = useState(null);
   const [isCheckingBreach, setIsCheckingBreach] = useState(false);
   const debounceTimerRef = useRef(null);
+  const [patternsReady, setPatternsReady] = useState(false);
+
+  useEffect(() => {
+    zxcvbnReady.then(() => setPatternsReady(true));
+  }, []);
 
   // Check password against HaveIBeenPwned API directly from frontend
   const performBreachCheck = useCallback(async (pwd) => {
@@ -62,7 +67,7 @@ export const PasswordChecker = () => {
         clearTimeout(debounceTimerRef.current);
       }
     };
-  }, [password, performBreachCheck]);
+  }, [password, performBreachCheck, patternsReady]); // re-analyse once pattern dictionaries arrive
 
   const handleCopy = () => {
     navigator.clipboard.writeText(password);
@@ -164,7 +169,7 @@ export const PasswordChecker = () => {
           <SecurityIssues analysis={analysis} />
 
           {/* 4. Estimated Breach Time */}
-          <BreachTimer analysis={analysis} />
+          <BreachTimer analysis={analysis} breachData={breachData} />
         </div>
       )}
     </div>
