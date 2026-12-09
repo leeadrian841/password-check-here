@@ -62,6 +62,7 @@
     "start": "vite",
     "dev": "vite",
     "build": "vite build",
+    "test": "node src/utils/passwordAnalyzer.check.mjs",
     "preview": "vite preview",
     "lint": "eslint src --ext .js,.jsx --max-warnings 0 || echo 'Linting completed with warnings'",
     "predeploy": "yarn build",

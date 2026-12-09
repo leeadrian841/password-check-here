@@ -89,7 +89,7 @@ export async function checkPasswordBreachHIBP(password) {
 
 // Comprehensive local breach database compiled from multiple real-world data breach sources
 // This serves as a fallback when the API is unavailable and catches common passwords
-const LOCAL_BREACHED_PASSWORDS = new Set([
+export const LOCAL_BREACHED_PASSWORDS = new Set([
   // Top most common passwords (with estimated breach counts)
   '123456', '123456789', '12345678', '12345', '1234567', '1234567890', '1234',
   'password', 'password1', 'password123', 'password12', 'password1234',

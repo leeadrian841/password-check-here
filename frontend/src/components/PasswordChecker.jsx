@@ -45,11 +45,13 @@ export const PasswordChecker = () => {
     }
   }, []);
 
+  // Re-analyse once pattern dictionaries arrive, without re-sending the breach lookup
+  useEffect(() => {
+    setAnalysis(password ? analyzePassword(password) : null);
+  }, [password, patternsReady]);
+
   useEffect(() => {
     if (password) {
-      const result = analyzePassword(password);
-      setAnalysis(result);
-      
       // Debounce the breach check to avoid too many API requests
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
@@ -58,7 +60,6 @@ export const PasswordChecker = () => {
         performBreachCheck(password);
       }, 500); // Wait 500ms after user stops typing
     } else {
-      setAnalysis(null);
       setBreachData(null);
     }
 
@@ -67,7 +68,7 @@ export const PasswordChecker = () => {
         clearTimeout(debounceTimerRef.current);
       }
     };
-  }, [password, performBreachCheck, patternsReady]); // re-analyse once pattern dictionaries arrive
+  }, [password, performBreachCheck]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(password);
@@ -78,10 +79,8 @@ export const PasswordChecker = () => {
 
   const generateRandomPassword = () => {
     const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
-    let newPassword = '';
-    for (let i = 0; i < 16; i++) {
-      newPassword += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
+    // Cryptographic randomness; modulo bias over 2^32 for 88 chars is negligible
+    const newPassword = Array.from(crypto.getRandomValues(new Uint32Array(16)), n => chars[n % chars.length]).join('');
     setPassword(newPassword);
     toast.success('Random strong password generated!');
   };

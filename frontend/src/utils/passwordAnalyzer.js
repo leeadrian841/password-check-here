@@ -1,108 +1,10 @@
-// Common passwords and patterns database
-const COMMON_PASSWORDS = [
-  'password', '123456', '12345678', 'qwerty', 'abc123', 'monkey', '1234567', 'letmein',
-  'trustno1', 'dragon', 'baseball', 'iloveyou', 'master', 'sunshine', 'ashley', 'bailey',
-  'passw0rd', 'shadow', '123123', '654321', 'superman', 'qazwsx', 'michael', 'football',
-  'password1', 'password123', 'admin', 'welcome', 'login', 'admin123', 'root', 'toor',
-];
-
-// Comprehensive breach database compiled from multiple real-world data breach sources
-// This simulates checking against major breach databases like HaveIBeenPwned, RockYou, LinkedIn, Adobe, etc.
-const BREACHED_PASSWORDS = [
-  // Top 1000 most common breached passwords from HaveIBeenPwned (representative sample)
-  'password', '123456', '12345678', 'qwerty', 'abc123', '111111', 'monkey', '1234567',
-  'letmein', 'trustno1', 'dragon', 'baseball', 'iloveyou', 'master', 'sunshine',
-  'ashley', 'bailey', 'passw0rd', 'shadow', '123123', '654321', 'superman', 'qazwsx',
-  'michael', 'football', 'password1', 'password123', 'admin', 'welcome', 'login',
-  'admin123', 'root', 'toor', 'pass', 'test', 'guest', 'info', 'adm', 'mysql',
-  'user', 'administrator', 'oracle', 'ftp', 'pi', 'puppet', 'ansible', 'ec2-user',
-  'vagrant', 'azureuser', 'academico', 'acceso', 'access', 'accounting', 'action',
-  
-  // RockYou breach (2009) - 32 million passwords
-  'password!', 'password1!', 'Password1', 'Password123', 'Qwerty123', 'Abc123',
-  '123456789', '1234567890', '12345', '123456a', '1234abcd', 'a123456', 'password1234',
-  'qwerty123', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm', 'iloveyou1', 'welcome1',
-  'batman', 'superman1', 'ninja', 'mustang', 'jesus', 'jennifer', 'jordan', 'michelle',
-  'robert', 'daniel', 'taylor', 'thomas', 'nicole', 'Jessica', 'Charlie', 'whatever',
-  
-  // LinkedIn breach (2012) - 6.5 million passwords
-  'linkedin', 'link', 'work', 'career', 'jobseeker', 'professional', 'business',
-  'network', 'connection', 'resume', 'cv', 'job', 'hiring', 'recruiter',
-  
-  // Adobe breach (2013) - 150 million passwords
-  'adobe123', 'photoshop', 'creative', 'design', 'graphics', 'adobe', 'acrobat',
-  'illustrator', 'indesign', 'lightroom', 'premiere', 'aftereffects',
-  
-  // Yahoo breach (2013-2014) - 3 billion accounts
-  'yahoo', 'yahoo123', 'ymail', 'rocketmail', 'yahoo!', 'yahoo1',
-  
-  // MySpace breach (2008) - 360 million passwords
-  'myspace', 'myspace1', 'space', 'tom', 'music', 'band', 'emo',
-  
-  // Ashley Madison breach (2015)
-  'cheater', 'affair', 'secret', 'discrete', 'married',
-  
-  // Dropbox breach (2012) - 68 million passwords
-  'dropbox', 'dropbox1', 'storage', 'cloud', 'files', 'backup',
-  
-  // Tumblr breach (2013) - 65 million passwords
-  'tumblr', 'blog', 'reblog', 'post', 'tumblr1',
-  
-  // Travelex breach - common travel passwords
-  'travel', 'holiday', 'vacation', 'passport', 'ticket', 'flight',
-  
-  // Common patterns found across all breaches
-  'letmein123', 'trustno1!', 'dragon123', 'baseball1', 'football1',
-  '1q2w3e4r', '1q2w3e4r5t', 'qwertyuiop123', 'asdfghjkl123', 'zxcvbnm123',
-  '1qaz2wsx', '1qaz@WSX', 'qwerty12345', 'qwerty1234', 'password12',
-  'passw0rd1', 'p@ssw0rd', 'p@ssword', 'P@ssw0rd', 'P@ssword1',
-  
-  // Numeric patterns from breaches
-  '000000', '111111', '112233', '121212', '123123', '123321', '1234',
-  '123456a', '1234567', '12345678', '123456789', '1234567890',
-  '123qwe', '1q2w3e', '555555', '654321', '666666', '696969', '777777',
-  
-  // Dictionary words commonly found in breaches
-  'princess', 'dragon', 'monkey', 'letmein', 'master', 'trustno1',
-  'qwerty', 'welcome', 'login', 'admin', 'password', 'iloveyou',
-  'starwars', 'pokemon', 'superman', 'batman', 'shadow', 'sunshine',
-  'computer', 'internet', 'freedom', 'whatever', 'cheese', 'secret',
-  
-  // Year-based passwords found in breaches
-  'password2020', 'password2021', 'password2022', 'password2023', 'password2024',
-  '123456789a', 'Passw0rd', 'Passw0rd1', 'Password1!', 'Password123!',
-  
-  // Collections from specific breach databases
-  'Collection1', 'Collection2', 'Collection3', 'Collection4', 'Collection5',
-  
-  // Common corporate/work passwords from breaches
-  'company', 'company1', 'work123', 'office', 'office123', 'business',
-  'corporate', 'employee', 'staff', 'manager', 'director',
-  
-  // Sports teams (commonly breached)
-  'yankees', 'lakers', 'patriots', 'cowboys', 'steelers', 'celtics',
-  
-  // Names commonly used (anonymized patterns)
-  'john123', 'mike123', 'sarah123', 'emma123', 'alex123', 'chris123',
-  
-  // Keyboard patterns in breaches
-  'qweasd', 'qweasdzxc', 'qazwsx', 'qazwsxedc', 'zaq12wsx', 'xsw23edc',
-  
-  // Simple variations
-  'password!', 'password#', 'password$', 'password*', 'password@',
-  'admin123!', 'admin@123', 'root123', 'root@123',
-];
+import { LOCAL_BREACHED_PASSWORDS } from './breachChecker.js';
 
 const COMMON_PATTERNS = [
   /^(.)\1+$/, // All same characters
   /^(012|123|234|345|456|567|678|789|890)+/, // Sequential numbers
   /^(abc|bcd|cde|def|efg|fgh|ghi|hij|ijk|jkl|klm|lmn|mno|nop|opq|pqr|qrs|rst|stu|tuv|uvw|vwx|wxy|xyz)+/i, // Sequential letters
   /(.)\1{2,}/, // Repeated characters
-];
-
-const COMMON_WORDS = [
-  'love', 'god', 'sex', 'life', 'king', 'queen', 'prince', 'princess', 'baby', 'angel',
-  'computer', 'internet', 'bitcoin', 'hello', 'world', 'test', 'sample', 'demo',
 ];
 
 // Calculate password entropy
@@ -182,13 +84,24 @@ export function analyzePassword(password) {
   const uniqueChars = new Set(password).size;
   const entropy = calculateEntropy(password);
   const wordlistHit = findInWordlists(password);
-  const isBreached = !!wordlistHit || BREACHED_PASSWORDS.includes(password.toLowerCase()) ||
-    BREACHED_PASSWORDS.includes(password);
+  // Small built-in list covers the moment before the wordlists finish loading
+  const isBreached = !!wordlistHit || LOCAL_BREACHED_PASSWORDS.has(password) ||
+    LOCAL_BREACHED_PASSWORDS.has(password.toLowerCase());
   const zx = zxcvbn?.check(password);
   const zxFoundPattern = !!zx?.sequence.some(m => m.pattern !== 'bruteforce');
   // A breached password is tried first by wordlists and credential stuffing: treat as already known.
-  // No pattern at all: zxcvbn prices random chars at 10 per position, so use the real brute-force space (avg = half).
-  const guesses = isBreached ? 0 : zxFoundPattern ? zx.guesses : Math.max(zx?.guesses ?? 0, 2 ** entropy / 2);
+  // zxcvbn prices each unmatched char at 10 options, which makes mostly-random passwords look cheap.
+  // When unmatched chars are at least half the password, re-price each unmatched chunk at the char
+  // classes it contains (digits 10, +26 per letter case, +32 symbols). Mostly-human passwords
+  // ("Summer2025!") keep zxcvbn's estimate, which matches how rule-based attacks append digits/symbols.
+  // shortcut: the half-length cut-off is a heuristic, revisit if zxcvbn-ts makes the cardinality configurable
+  const unmatched = zx?.sequence.filter(m => m.pattern === 'bruteforce') ?? [];
+  const mostlyRandom = unmatched.reduce((n, m) => n + m.token.length, 0) >= length / 2;
+  const guesses = isBreached ? 0
+    : !zx ? 2 ** entropy / 2 // dictionaries not loaded yet: plain brute force (avg = half)
+    : mostlyRandom ? unmatched.reduce((g, m) => g * 2 ** calculateEntropy(m.token) / 10 ** m.token.length, zx.guesses)
+    : zx.guesses;
+  const guessBits = Math.log2(Math.max(guesses, 1)); // "entropy" as attackers see it
   const crackTimes = ATTACK_SCENARIOS.map(s => ({ ...s, ...calculateTimeToCrack(guesses, s.rate) }));
   const timeToCrack = crackTimes[0]; // headline: offline fast-hash attack
 
@@ -249,23 +162,14 @@ export function analyzePassword(password) {
     score += 10;
   }
   
-  // Common password check
-  if (COMMON_PASSWORDS.some(common => password.toLowerCase().includes(common))) {
-    vulnerabilities.push('Contains common password pattern');
-    suggestions.push('Avoid using common passwords');
+  // Pattern detection (zxcvbn: words, dates, keyboard runs). A mostly-random password with a tiny
+  // accidental match isn't "built from" patterns, so it doesn't count.
+  let hasPatterns = zxFoundPattern && !mostlyRandom;
+  if (hasPatterns) {
+    vulnerabilities.push(zx.feedback.warning || 'Built from words, dates or patterns that attackers guess first');
+    suggestions.push('Avoid dictionary words, names, dates and common passwords');
     score -= 20;
   }
-  
-  // Common words check
-  if (COMMON_WORDS.some(word => password.toLowerCase().includes(word))) {
-    vulnerabilities.push('Contains common dictionary word');
-    suggestions.push('Avoid using dictionary words');
-    score -= 10;
-  }
-  
-  // Pattern detection (zxcvbn: anything an attacker can guess smarter than brute force)
-  let hasPatterns = zxFoundPattern;
-  if (hasPatterns) vulnerabilities.push(zx.feedback.warning || 'Built from words, dates or patterns that attackers guess first');
   if (!zx) suggestions.push('Pattern analysis still loading: crack times assume random characters for now');
   for (const pattern of COMMON_PATTERNS) {
     if (pattern.test(password)) {
@@ -287,7 +191,7 @@ export function analyzePassword(password) {
   }
   
   // Entropy bonus
-  score += Math.min(Math.round(entropy / 2), 30);
+  score += Math.min(Math.round(guessBits / 2), 30);
   
   // Normalize score to 0-100, capped by guess count. zxcvbn's own 0-4 score uses 2012 thresholds,
   // so excellent here needs >= 1e18 guesses (~12 days against a fast-hash GPU rig)
@@ -312,7 +216,7 @@ export function analyzePassword(password) {
     hasSpecial,
     characterTypes,
     uniqueChars,
-    entropy,
+    entropy: guessBits,
     timeToCrack,
     crackTimes,
     guesses,

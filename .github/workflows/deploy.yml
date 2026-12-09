@@ -32,7 +32,12 @@ jobs:
         run: |
           cd frontend
           yarn install
-          
+
+      - name: Test
+        run: |
+          cd frontend
+          yarn test
+
       - name: Build
         run: |
           cd frontend
