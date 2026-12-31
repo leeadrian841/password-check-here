@@ -25,8 +25,10 @@ Dependabot is configured to automatically:
 Main Dependabot configuration:
 - Monitors frontend npm packages
 - Monitors GitHub Actions versions
-- Groups related packages (React, Radix UI, dev dependencies)
-- Runs weekly on Mondays at 9 AM
+- Monitors backend Python packages (security updates only)
+- Groups related packages (React, Radix UI, dev, production, GitHub Actions) and security fixes
+- Runs weekly on Mondays at 9 AM UTC
+- Waits 7 days after a release before proposing it (30 days for major npm versions)
 
 ### 2. `.github/workflows/dependabot-auto-merge.yml`
 Auto-merge workflow:
@@ -144,8 +146,8 @@ groups:
 
 ### Dependabot Security Updates
 - Enabled by default for security vulnerabilities
-- Creates PRs immediately (not on schedule)
-- Marked with "security" label
+- Creates PRs immediately (the weekly schedule and cooldown don't apply)
+- Grouped into one PR per ecosystem where possible
 - Should be reviewed and merged ASAP
 
 ### Review Security Alerts

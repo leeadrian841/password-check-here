@@ -1,15 +1,19 @@
+# Schedule and cooldown apply to version updates only. Security updates open as soon as
+# GitHub raises an alert, so fixes are never held back; the groups below bundle them.
 version: 2
 updates:
   # Enable version updates for npm (frontend)
   - package-ecosystem: "npm"
     directory: "/frontend"
     schedule:
-      interval: "monthly"
+      interval: "weekly"
       day: "monday"
       time: "09:00"
+    # Wait before adopting new releases, so bad or compromised ones get caught first
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
     open-pull-requests-limit: 15
-    reviewers:
-      - "leeadrian841"
     assignees:
       - "leeadrian841"
     commit-message:
@@ -21,6 +25,10 @@ updates:
     versioning-strategy: increase
     # Group updates for better management
     groups:
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
       react-packages:
         patterns:
           - "react*"
@@ -33,17 +41,47 @@ updates:
         update-types:
           - "minor"
           - "patch"
+      production-dependencies:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Security updates only for the Python backend (limit 0 turns version updates off)
+  - package-ecosystem: "pip"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 0
+    labels:
+      - "dependencies"
+      - "python"
+    groups:
+      pip-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
 
   # Enable version updates for GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "monthly"
+      interval: "weekly"
       day: "monday"
       time: "09:00"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     commit-message:
       prefix: "chore(ci)"
     labels:
       - "dependencies"
       - "github-actions"
+    groups:
+      actions-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
+      actions:
+        patterns:
+          - "*"
