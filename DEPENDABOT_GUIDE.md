@@ -5,8 +5,8 @@
 Dependabot is configured to automatically:
 1. Check for dependency updates weekly (every Monday at 9 AM)
 2. Create pull requests for outdated dependencies
-3. Automatically approve and merge minor and patch updates
-4. Run tests before merging
+3. Run tests on each pull request
+4. Merge minor and patch updates once the tests pass, then deploy the site
 5. Alert for major version updates (requires manual review)
 
 ## What Gets Auto-Merged
@@ -30,19 +30,10 @@ Main Dependabot configuration:
 - Runs weekly on Mondays at 9 AM UTC
 - Waits 7 days after a release before proposing it (30 days for major npm versions)
 
-### 2. `.github/workflows/dependabot-auto-merge.yml`
-Auto-merge workflow:
-- Automatically approves patch/minor updates
-- Enables auto-merge using squash strategy
-- Comments on major updates with warnings
-- Only runs for Dependabot PRs
-
-### 3. `.github/workflows/dependabot-checks.yml`
-Quality checks before merging:
-- Installs dependencies
-- Runs linter
-- Builds the application
-- Ensures build succeeds before auto-merge
+### 2. `.github/workflows/dependabot-checks.yml`
+Only runs for Dependabot PRs, in two steps:
+- `test-and-build`: installs dependencies, runs the linter and tests, builds the app
+- `auto-merge`: only if that passes, squash-merges patch/minor updates and starts a deploy; comments on major updates
 
 ## How It Works
 
@@ -59,15 +50,15 @@ Dependabot Checks workflow runs
     ↓
 ├─ Install dependencies
 ├─ Run linter
+├─ Run tests
 └─ Build application
     ↓
-If patch/minor update:
+If checks pass and patch/minor update:
     ↓
-├─ Auto-approve PR
-├─ Enable auto-merge
-└─ Merge when checks pass
+├─ Merge PR
+└─ Deploy site
     ↓
-If major update:
+If checks pass and major update:
     ↓
 ├─ Add warning comment
 └─ Wait for manual review
@@ -75,12 +66,11 @@ If major update:
 
 ## Repository Settings Required
 
-### Enable Auto-Merge in Repository
+### Delete Merged Branches
 
 1. Go to: https://github.com/leeadrian841/password-check-here/settings
 2. Scroll to "Pull Requests" section
-3. Check: ✅ "Allow auto-merge"
-4. Check: ✅ "Automatically delete head branches"
+3. Check: ✅ "Automatically delete head branches"
 
 ### Branch Protection (Optional but Recommended)
 
@@ -103,7 +93,7 @@ For `main` branch:
 
 ### Check Auto-Merge Status
 - Open any Dependabot PR
-- Look for "Enable auto-merge" status near merge button
+- Look for the `auto-merge` job under Checks
 
 ## Customization
 
@@ -119,7 +109,7 @@ schedule:
 
 ### Change Auto-Merge Rules
 
-Edit `.github/workflows/dependabot-auto-merge.yml`:
+Edit the `auto-merge` job in `.github/workflows/dependabot-checks.yml`:
 
 **To only auto-merge patch updates:**
 ```yaml
@@ -155,19 +145,15 @@ groups:
 
 ## Disable Auto-Merge
 
-### Temporarily Disable
-Add label `dependencies-skip-auto-merge` to any PR to prevent auto-merge.
-
-### Permanently Disable
-Delete or rename: `.github/workflows/dependabot-auto-merge.yml`
+Delete the `auto-merge` job from `.github/workflows/dependabot-checks.yml`.
 
 ## Troubleshooting
 
 ### PR Not Auto-Merging
 
-**Check 1: Auto-merge enabled in repo?**
+**Check 1: What does the `auto-merge` job log say?**
 ```
-Settings → Pull Requests → Allow auto-merge ✅
+PR → Checks → auto-merge
 ```
 
 **Check 2: Is it a patch/minor update?**
@@ -226,7 +212,6 @@ cd /app
 
 # Add all Dependabot files
 git add .github/dependabot.yml
-git add .github/workflows/dependabot-auto-merge.yml
 git add .github/workflows/dependabot-checks.yml
 git add frontend/package.json
 

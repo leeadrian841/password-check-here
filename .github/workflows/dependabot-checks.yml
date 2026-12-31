@@ -56,3 +56,37 @@ jobs:
             echo "❌ Build failed"
             exit 1
           fi
+
+  # Runs only when test-and-build passes. Majors are left for manual review.
+  auto-merge:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    if: github.actor == 'dependabot[bot]'
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+
+      - name: Merge patch and minor updates, then deploy
+        if: |
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        # --match-head-commit merges only the commit that was tested.
+        # A merge made with GITHUB_TOKEN does not trigger deploy.yml, so start it here.
+        run: |
+          gh pr merge --squash --match-head-commit "$HEAD_SHA" "$PR_URL"
+          gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+      - name: Comment on major version updates
+        if: steps.metadata.outputs.update-type == 'version-update:semver-major'
+        run: gh pr comment "$PR_URL" --body "⚠️ Major version update. It will not be auto-merged; check the changelog for breaking changes, then merge it yourself."

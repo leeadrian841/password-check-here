@@ -8,8 +8,7 @@ cd /app
 # Add Dependabot configuration
 git add .github/dependabot.yml
 
-# Add auto-merge workflows
-git add .github/workflows/dependabot-auto-merge.yml
+# Add test and auto-merge workflow
 git add .github/workflows/dependabot-checks.yml
 
 # Add updated package.json (with lint script)
@@ -97,11 +96,10 @@ After setup, verify these:
 
 ### For Patch Updates (e.g., 1.2.3 → 1.2.4)
 1. Dependabot creates PR
-2. `dependabot-checks` workflow runs (build & lint)
-3. If checks pass: PR auto-approved
-4. Auto-merge enabled
-5. PR automatically merged
-6. Branch automatically deleted
+2. `dependabot-checks` workflow runs (lint, test & build)
+3. If checks pass: PR automatically merged
+4. Branch automatically deleted
+5. Site deploy started
 
 ### For Minor Updates (e.g., 1.2.3 → 1.3.0)
 Same as patch updates - auto-merged
@@ -123,7 +121,7 @@ Filter: is:pr author:app/dependabot
 
 ### Check Auto-Merge Status
 Each Dependabot PR will show:
-- ✅ "Auto-merge enabled" (if patch/minor)
+- ✅ Merged by `github-actions` after the checks pass (if patch/minor)
 - Or comment explaining why manual review needed
 
 ### Review Merged Updates
@@ -136,8 +134,8 @@ Filter: is:pr is:merged author:app/dependabot
 
 ### Issue: Auto-merge not working
 
-**Solution 1:** Check repository settings
-- Settings → Pull Requests → Allow auto-merge must be ✅
+**Solution 1:** Check the `auto-merge` job log
+- Go to PR → Checks tab → `auto-merge`
 
 **Solution 2:** Check if it's a major update
 - Major updates (X.0.0) require manual review by design
